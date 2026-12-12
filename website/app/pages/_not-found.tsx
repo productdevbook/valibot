@@ -9,8 +9,11 @@ const DESCRIPTION =
 export default component$(() => {
   useHead({
     title: TITLE,
+    link: [{ rel: 'canonical', href: 'https://valibot.dev/404.html' }],
     meta: [
       { name: 'description', content: DESCRIPTION },
+      { property: 'og:url', content: 'https://valibot.dev/404.html' },
+      { property: 'og:image', content: '/og/404.html.png' },
       { property: 'og:title', content: TITLE },
       { property: 'og:description', content: DESCRIPTION },
     ],

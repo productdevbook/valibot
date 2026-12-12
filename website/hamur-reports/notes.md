@@ -88,3 +88,25 @@ Read: `src/build/typegen.ts:1221-1240`; `docs/directory-structure.md:363` names 
 What: a port built with the adapter installed from `bun pm pack` tarballs (`.tsx` sources, no `dist/*.qwik.mjs`) serves pages whose first click always falls back to a full document load. The hover dispatches `hamur--start`, the document's `q-d:hamur--start="_#s12898"` makes the Qwik loader import the chunk `_`, and `GET /_hamur/_` answers 404. Cause: the optimizer took the adapter's files only from a checkout, and under `node_modules` only `*.qwik.mjs`, so the adapter's own `$()` handlers ran as unoptimized runtime QRLs.
 
 Status on Hamur main: fixed (productdevbook/hamur#217). The port was also redeployed from the published-layout preview packages. In the third run no click makes a document request or a failed request, on desktop and on Fast 4G with 4x CPU; the page-by-page numbers are in `perf-findings.md` sections 5.3 to 5.5.
+
+## Gaps found comparing the SEO of the port with valibot.dev (2026-12-12)
+
+### A. The inline qwikloader is written inside the page's content
+
+What: the adapter renders with `qwikLoader: "inline"` and `streaming.outOfOrder: true`, and Qwik writes `<script id="qwikloader">…</script>` at a flush point of the stream, not at a fixed place. On `/blog/valibot-v1.6-release-notes/` it lands inside the anchor of an `<h2>`, so the heading's `textContent` starts with the loader's source (`var e,t,n,r=document,o=window,…Faster runtime validation`); on the other pages it lands between two block elements. valibot.dev loads the loader as a module from `<head>` and has none in the body. Crawlers that read `textContent` of headings get the script text; browsers and Google's renderer ignore it.
+
+Reproduction: `curl -s <demo>/blog/valibot-v1.6-release-notes/ | grep -o '<h2[^>]*id="faster-runtime-validation".\{0,160\}'`. The position changes with the page's size.
+
+Read: `@hamur/adapter-qwik` `src/server.ts` (`options()`: `qwikLoader: "inline"`, `streaming: { outOfOrder: true }`). There is no config key for the loader's position; `@qwik.dev/core` `QwikLoaderOptions` offers `'module'` and `'inline'`, and the `position` field is deprecated.
+
+Not worked around in the port.
+
+### B. A relative `alternate` link is written absolute
+
+What: `<link rel="alternate" type="application/atom+xml" href="/feed.xml">` is written as `href="https://valibot.dev/feed.xml"` (the docs of SEO say a relative alternate URL is made absolute against `site.url`, with or without `headDefaults`). On the production site the two are the same URL; on the demo deploy the feed link leaves the demo for valibot.dev. No key keeps the relative form.
+
+Reproduction: `useHead({ link: [{ rel: 'alternate', type: 'application/atom+xml', href: '/feed.xml' }] })` with `site.url` set; read the served `<head>`.
+
+### C. The error page gets a canonical link of the requested path
+
+What: the docs of SEO say the canonical link is not written on the error page. A 404 of the port carries `<link rel="canonical" href="https://valibot.dev/nope/">` and `og:url` of the requested path. valibot.dev's 404 page points both at `https://valibot.dev/404.html`; the port's `_not-found.tsx` now sets the same two tags and `og:image` itself.

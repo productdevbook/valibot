@@ -59,6 +59,7 @@ export default component$(() => {
         { innerHTML: CHAPTERS_INIT_SCRIPT, tagPriority: 'critical' },
       ],
       meta: [
+        { name: 'viewport', content: 'width=device-width, initial-scale=1.0' },
         {
           name: 'theme-color',
           media: '(prefers-color-scheme: light)',

@@ -38,8 +38,9 @@ export default defineConfig({
   modules: [tailwind],
   site: {
     url: 'https://valibot.dev',
-    env: 'demo',
-    indexable: false,
+  },
+  $env: {
+    demo: { site: { env: 'demo' } },
   },
   app: {
     trailingSlash: 'always',

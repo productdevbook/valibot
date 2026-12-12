@@ -7,7 +7,7 @@ Measured 2026-12-10 against https://valibot.dev and https://valibot-hamur.srvrun
 
 A third run measured clicks only (`nav.mjs`, `nav-idle.mjs`; `perf-findings.md` 5.3 to 5.5); the Lighthouse tables below are the second run's, because the page weight at load did not change (397 KB against 399 KB) and neither did the idle fetch.
 
-The copy is `noindex` on purpose, which is why its SEO score is lower.
+The demo is `noindex` on purpose (`build.cloudflare:demo`), which is why its SEO score is lower.
 KB is Lighthouse's total byte weight: the original prefetches its client code on load; the copy now fetches its client runtime once the page is idle (productdevbook/hamur#215), which is why its KB went up from 217 to 334 on `/`. The columns TTFB, requests and HTML KB were not recorded for "port, before" in this table (see `perf-findings.md` 2.1).
 
 ### mobile (median of 3)
